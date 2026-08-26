@@ -8,4 +8,6 @@
 #include <sys/wait.h>
 #include <string.h>
 
+int launch_command(char *command, char **env);
+
 #endif
