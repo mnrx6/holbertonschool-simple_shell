@@ -1,12 +1,12 @@
 #include "shell.h"
 /**
  * launch_command - runs a command
- * @command: command to execute
+ * @command_args: command and its arguments
  * @env: environment variables
  *
  * Return: 0 on success, -1 on failure
  */
-int launch_command(char *command, char **env)
+int launch_command(char **command_args, char **env)
 {
 	pid_t child_pid;
 	int status;
@@ -20,12 +20,7 @@ int launch_command(char *command, char **env)
 	}
 	else if (child_pid == 0)
 	{
-		char *args[2];
-
-		args[0] = command;
-		args[1] = NULL;
-
-		if (execve(command, args, env) == -1)
+		if (execve(command_args[0], command_args, env) == -1)
 		{
 			perror("execve");
 			_exit(127);

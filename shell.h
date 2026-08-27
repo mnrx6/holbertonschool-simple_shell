@@ -9,6 +9,7 @@
 #include <string.h>
 #include <string.h>
 
-int launch_command(char *command, char **env);
+int launch_command(char **command_args, char **env);
+int get_args(char *input_line, char **command_args);
 
 #endif
