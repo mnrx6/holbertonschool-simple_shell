@@ -12,6 +12,7 @@ int main(int argc, char **argv, char **env)
 	char *input_line;
 	size_t input_size;
 	ssize_t chars_read;
+	char *command;
 
 	/* Avoid unused parameter warnings */
 	(void)argc;
@@ -33,7 +34,12 @@ int main(int argc, char **argv, char **env)
 		if (input_line[chars_read - 1] == '\n')
 			input_line[chars_read - 1] = '\0';
 
-		launch_command(input_line, env);
+		command = strtok(input_line, " ");
+
+		if (command == NULL)
+			continue;
+
+		launch_command(command, env);
 	}
 
 	free(input_line);
