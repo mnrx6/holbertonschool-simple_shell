@@ -11,5 +11,6 @@
 
 int launch_command(char **command_args, char **env);
 int get_args(char *input_line, char **command_args);
+char *get_path(char **env);
 
 #endif

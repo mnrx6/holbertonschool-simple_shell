@@ -10,6 +10,13 @@ int launch_command(char **command_args, char **env)
 {
 	pid_t child_pid;
 	int status;
+	char *command_path;
+
+	command_path = find_command(command_args[0], env);
+
+
+	if(command_path == NULL)
+		return -1;
 
 	child_pid = fork();
 
@@ -20,7 +27,7 @@ int launch_command(char **command_args, char **env)
 	}
 	else if (child_pid == 0)
 	{
-		if (execve(command_args[0], command_args, env) == -1)
+		if (execve(command_path, command_args, env) == -1)
 		{
 			perror("execve");
 			_exit(127);
