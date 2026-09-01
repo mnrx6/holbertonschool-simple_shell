@@ -16,7 +16,7 @@ int launch_command(char **command_args, char **env)
 
 
 	if(command_path == NULL)
-		return -1;
+		return (127);
 
 	child_pid = fork();
 

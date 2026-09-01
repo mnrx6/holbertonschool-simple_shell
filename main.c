@@ -14,13 +14,16 @@ int main(int argc, char **argv, char **env)
 	ssize_t chars_read;
 	char *command_args[80];
 	int next_arg;
+	int status;
+	int command_count;
 
 	/* Avoid unused parameter warnings */
 	(void)argc;
-	(void)argv;
 
 	input_line = NULL;
 	input_size = 0;
+	status = 0;
+	command_count = 0;
 
 	while (1)
 	{
@@ -39,10 +42,16 @@ int main(int argc, char **argv, char **env)
 
 		if (next_arg == 0)
 			continue;
+		command_count++;
 
-		launch_command(command_args, env);
+		status = launch_command(command_args, env);
+
+		if(status == 127)
+			fprintf(stderr, "%s: %d: %s: not found\n"
+				,argv[0], command_count, command_args[0] );
 	}
 
+
 	free(input_line);
-	return (0);
+	return (status);
 }
