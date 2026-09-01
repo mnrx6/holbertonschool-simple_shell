@@ -43,7 +43,11 @@ int main(int argc, char **argv, char **env)
 		if (next_arg == 0)
 			continue;
 		command_count++;
-
+		if(strcmp(command_args[0], "exit") == 0)
+		{
+			free(input_line);
+			return (status);
+		}
 		status = launch_command(command_args, env);
 
 		if(status == 127)
