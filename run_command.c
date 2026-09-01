@@ -23,6 +23,7 @@ int launch_command(char **command_args, char **env)
 	if (child_pid == -1)
 	{
 		perror("fork");
+		free(command_path);
 		return (-1);
 	}
 	else if (child_pid == 0)
@@ -36,6 +37,7 @@ int launch_command(char **command_args, char **env)
 	else
 	{
 		wait(&status);
+		free(command_path);
 	}
 
 	return (0);

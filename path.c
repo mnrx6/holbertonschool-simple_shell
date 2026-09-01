@@ -32,11 +32,22 @@ char *find_command(char *command, char **env)
 	char *copy_path;
 	char *directory;
 	char *full_path;
-
+    size_t command_len;
+    char *copy_command;
 	if (strchr(command, '/') != NULL)
 	{
 		if (access(command, X_OK) == 0)
-			return (command);
+		{
+            command_len = strlen(command);
+            copy_command = malloc((command_len) + 1);
+
+            if (copy_command == NULL)
+                return NULL;
+
+            strcpy(copy_command ,command);
+
+            return copy_command;
+        }
 
 		return (NULL);
 	}
