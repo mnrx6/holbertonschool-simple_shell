@@ -24,6 +24,7 @@ int main(int argc, char **argv, char **env)
 	input_size = 0;
 	status = 0;
 	command_count = 0;
+	int i;
 
 	while (1)
 	{
@@ -48,6 +49,18 @@ int main(int argc, char **argv, char **env)
 			free(input_line);
 			return (status);
 		}
+
+		i = 0;
+		if(strcmp(command_args[0], "env") == 0)
+		{
+			while (env[i])
+			{
+				printf("%s\n", env[i]);
+				i++;
+			}
+			continue;
+		}
+
 		status = launch_command(command_args, env);
 
 		if(status == 127)
