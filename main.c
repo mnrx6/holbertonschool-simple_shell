@@ -16,6 +16,7 @@ int main(int argc, char **argv, char **env)
 	int next_arg;
 	int status;
 	int command_count;
+	int i;
 
 	/* Avoid unused parameter warnings */
 	(void)argc;
@@ -24,7 +25,7 @@ int main(int argc, char **argv, char **env)
 	input_size = 0;
 	status = 0;
 	command_count = 0;
-	int i;
+	i = 0;
 
 	while (1)
 	{
@@ -50,7 +51,6 @@ int main(int argc, char **argv, char **env)
 			return (status);
 		}
 
-		i = 0;
 		if(strcmp(command_args[0], "env") == 0)
 		{
 			while (env[i])
