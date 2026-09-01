@@ -37,8 +37,11 @@ int launch_command(char **command_args, char **env)
 	else
 	{
 		wait(&status);
+		if (WIFEXITED(status))
+			status = WEXITSTATUS(status);
+
 		free(command_path);
 	}
 
-	return (0);
+	return (status);
 }
