@@ -1,49 +1,106 @@
-# Simple Shell
+# simple_shell
 
-## Description
-This project is a simple UNIX command interpreter written in C.
-It was created to understand how a shell works and how commands are
-executed using system calls.
+A small UNIX command interpreter written in C. It reads a line, splits it into words, looks the command up in `PATH`, and runs it in a child process with `fork` and `execve`. I built it with Arif Almusharafi as a pair project at Holberton School, to see what a shell actually does between the prompt and the output.
 
 ## Features
-- Works in interactive and non-interactive mode
-- Reads and executes commands
-- Handles command arguments
-- Searches for commands using PATH
-- Handles EOF
-- Supports the `exit` built-in
-- Supports the `env` built-in
-- Handles command execution errors
 
-## How It Works
-The shell reads a command from the user, splits it into arguments,
-searches for the command in PATH, and executes it using `fork`,
-`execve`, and `wait`.
+- Interactive mode with a `($) ` prompt. The prompt only prints when input comes from a terminal (`isatty`), so piped input runs without it.
+- Runs commands by name through a `PATH` search, or directly when the command contains a `/` (for example `/bin/ls` or `./script`).
+- Passes arguments through to the program.
+- Built-ins: `exit` and `env`.
+- Prints `./hsh: 1: qwerty: not found` style errors, including the line count, and sets the status to 127 for unknown commands.
+- Exits cleanly on end of file (Ctrl+D).
 
-## Compilation
-Compile all files with:
+## Tech stack
 
+- C (gnu89), compiled with GCC
+- System calls: `fork`, `execve`, `wait`, `access`
+- `getline` and `strtok` from the C library
+
+## Getting started
+
+### Prerequisites
+
+Linux or another UNIX-like system with GCC.
+
+### Installation
+
+```bash
+git clone https://github.com/mnrx6/holbertonschool-simple_shell.git
+cd holbertonschool-simple_shell
 gcc -Wall -Werror -Wextra -pedantic -std=gnu89 *.c -o hsh
+```
 
-## Usage
+### Run
+
 Interactive mode:
 
+```bash
 ./hsh
+```
 
-Example:
-
+```text
 ($) ls -l
-($) pwd
+($) /bin/echo hello
 ($) env
 ($) exit
+```
 
 Non-interactive mode:
 
-echo "ls" | ./hsh
+```bash
+echo "ls -l" | ./hsh
+```
 
-## Built-ins
-- `exit` - exits the shell
-- `env` - prints the current environment
+A command that is not found:
+
+```text
+$ echo "qwerty" | ./hsh
+./hsh: 1: qwerty: not found
+```
+
+The manual page is in the repo:
+
+```bash
+man ./man_1_simple_shell
+```
+
+## Project structure
+
+```text
+.
+├── main.c              # read loop, prompt, built-ins, error messages
+├── get_args.c          # splits the input line into arguments
+├── path.c              # get_path() and find_command(): the PATH lookup
+├── run_command.c       # launch_command(): fork, execve, wait
+├── shell.h             # headers and prototypes
+├── man_1_simple_shell  # man page
+└── AUTHORS
+```
+
+## Challenges and what I learned
+
+- **Who frees what.** `find_command` always returns a string on the heap, even when the user typed a full path, so `launch_command` can free it the same way every time.
+- **Exit status.** The child's status from `wait` is not the exit code. The shell reads it with `WIFEXITED` and `WEXITSTATUS`, and returns 127 when a command can't be found, the same code `sh` uses.
+- **`strtok` changes its input.** The `PATH` value is copied before splitting it on `:`. Splitting it in place would cut up the environment itself.
+
+## Known limitations
+
+- `env` only prints the environment the first time it runs in a session. The loop index in `main.c` is set to 0 once, before the read loop, and never reset, so later `env` calls print nothing.
+- Arguments are split on spaces only. Tabs, quotes, and escape characters are not handled.
+- No `;`, `&&`, `||`, pipes, redirections, variables, or aliases.
+- No `cd` built-in.
+- `exit` ignores arguments and exits with the status of the last command.
+- The argument array has 80 slots and `get_args` does not check that limit, so a line with more than 79 words writes past it.
+
+## Future improvements
+
+- Fix the `env` bug by resetting the index on every call.
+- Add `cd`, `setenv`, and `unsetenv`.
+- Allocate the argument array to fit the line instead of using a fixed size.
+- Split on tabs as well as spaces.
 
 ## Authors
-See the AUTHORS file for the project contributors.
+
+- Abdulrahman Alfahad ([@mnrx6](https://github.com/mnrx6))
+- Arif Almusharafi
