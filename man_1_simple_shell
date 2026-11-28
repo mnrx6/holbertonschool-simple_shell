@@ -1,0 +1,71 @@
+.TH SIMPLE_SHELL 1 "November 2026" "1.0" "simple_shell manual"
+.SH NAME
+hsh \- a simple UNIX command interpreter
+.SH SYNOPSIS
+.B ./hsh
+.SH DESCRIPTION
+.B hsh
+reads commands from standard input, one per line, and runs them.
+When standard input is a terminal, it prints the prompt
+.B ($)
+before each line.
+When input comes from a pipe or a file, it runs each line without a prompt.
+.PP
+Each line is split into words at spaces.
+The first word is the command and the rest are its arguments.
+If the command contains a slash,
+.B hsh
+runs that path directly.
+Otherwise it searches the directories listed in the
+.B PATH
+environment variable, in order, for an executable file with that name.
+The command runs in a child process created with
+.BR fork (2)
+and
+.BR execve (2),
+and
+.B hsh
+waits for it to finish before reading the next line.
+.SH BUILT-IN COMMANDS
+.TP
+.B exit
+Exits the shell with the status of the last command. Arguments are ignored.
+.TP
+.B env
+Prints the current environment, one variable per line.
+.SH EXIT STATUS
+.B hsh
+exits with the status of the last command it ran.
+If a command cannot be found, the status is 127.
+.SH DIAGNOSTICS
+When a command is not found,
+.B hsh
+prints the program name, the line number, and the command to standard error:
+.PP
+.RS
+.nf
+\&./hsh: 1: qwerty: not found
+.fi
+.RE
+.SH EXAMPLES
+.nf
+$ echo "ls -l" | ./hsh
+
+$ ./hsh
+($) /bin/ls
+($) env
+($) exit
+.fi
+.SH BUGS
+.B env
+prints the environment only the first time it is used in a session.
+.PP
+Arguments are split on spaces only.
+Tabs, quotes, pipes, redirections, and command separators are not supported.
+.SH SEE ALSO
+.BR sh (1),
+.BR execve (2),
+.BR fork (2),
+.BR wait (2)
+.SH AUTHORS
+Abdulrahman Alfahad and Arif Almusharafi
