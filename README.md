@@ -65,6 +65,23 @@ The manual page is in the repo:
 man ./man_1_simple_shell
 ```
 
+## How it works
+
+```mermaid
+flowchart TD
+    A["Prompt ($) when stdin is a terminal"] --> B[getline reads a line]
+    B -- end of file --> X[Free the line and exit with the last status]
+    B --> C[get_args splits it on spaces]
+    C --> D{Built-in?}
+    D -- exit --> X
+    D -- env --> E[Print the environment] --> A
+    D -- no --> P[find_command searches PATH]
+    P -- not found --> N[Print not found, status 127] --> A
+    P -- found --> K[fork]
+    K --> CH[Child runs execve]
+    K --> PA[Parent waits for the child] --> A
+```
+
 ## Project structure
 
 ```text
